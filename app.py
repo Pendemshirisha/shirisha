@@ -6,7 +6,7 @@ st.set_page_config(page_title="Student Management Portal", layout="centered")
 st.title("🎓 Student Management Portal")
 
 # Backend API Base URL Configuration
-API_URL = st.sidebar.text_input("Backend API Base URL", value="http://127.0.0.1:8000")
+API_URL = st.sidebar.text_input("Backend API Base URL", value="https://shirisha-07hr.onrender.com")
 
 # Navigation Menu
 option = st.sidebar.selectbox(
@@ -98,3 +98,51 @@ elif option == "Update Student":
     st.subheader("✏️ Update Existing Student")
 
     student_id = st.number_input(
+        "Enter Student ID to Update", min_value=1, step=1
+    )
+
+    with st.form("update_student_form"):
+        name = st.text_input("Updated Name")
+        age = st.number_input("Updated Age", min_value=1, max_value=100, value=20)
+        course = st.text_input("Updated Course")
+
+        submit_button = st.form_submit_button("Update Student")
+
+        if submit_button:
+            payload = {"name": name, "age": age, "course": course}
+            try:
+                response = requests.put(
+                    f"{API_URL}/students/{student_id}", json=payload
+                )
+                data = response.json()
+
+                if "error" in data:
+                    st.warning(data["error"])
+                else:
+                    st.success(f"Student #{student_id} updated successfully!")
+                    st.json(data)
+            except Exception as e:
+                st.error(f"Connection error: {e}")
+
+# ==============================================================================
+# 5. DELETE STUDENT (DELETE)
+# ==============================================================================
+elif option == "Delete Student":
+    st.subheader("🗑️ Delete Student Record")
+
+    student_id = st.number_input(
+        "Enter Student ID to Delete", min_value=1, step=1
+    )
+
+    if st.button("Delete Student", type="primary"):
+        try:
+            response = requests.delete(f"{API_URL}/students/{student_id}")
+            data = response.json()
+
+            if "error" in data:
+                st.warning(data["error"])
+            else:
+                st.success(f"Student #{student_id} deleted successfully!")
+                st.json(data)
+        except Exception as e:
+            st.error(f"Connection error: {e}")
